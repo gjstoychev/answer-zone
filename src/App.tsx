@@ -6,18 +6,32 @@ import IncorrectList from "./components/IncorrectList";
 import CircleIndicator from "./components/CircleIndicator";
 import ConfirmationModal from "./components/ConfirmationModal";
 import { useQuestionState } from "./hooks/useQuestionState";
-import { saveToStorage, getFromStorage, removeFromStorage } from "./utils/storageUtils";
-import { getRemainingIndices, getIncorrectQuestions, formatAnswers } from "./utils/questionsUtils";
+import {
+  loadCorrectAnswers,
+  loadIncorrectAnswers,
+  saveCorrectAnswers,
+  saveIncorrectAnswers,
+} from "./utils/progressStorage";
+import {
+  getRemainingIndices,
+  getIncorrectQuestions,
+  formatAnswers,
+  isAnswerCorrect,
+} from "./utils/questionsUtils";
 import { IncorrectAnswerType } from "./types";
 import "./App.css";
 
+const quizQuestionIds = new Set(combinedQuestions.map((question) => question.id));
+const isInQuiz = (id: number) => quizQuestionIds.has(id);
+
 const App: React.FC = () => {
-  const [correctAnswers, setCorrectAnswers] = useState<number[]>(
-    () => getFromStorage<number[]>("correctAnswers") ?? []
-  );
-  const [incorrectAnswers, setIncorrectAnswers] = useState<IncorrectAnswerType[]>(
-    () => getFromStorage<IncorrectAnswerType[]>("incorrectAnswers") ?? []
-  );
+  // Saved progress also holds the answers of other question sets: those stay
+  // saved, but only this quiz's answers are counted.
+  const [savedCorrectAnswers, setSavedCorrectAnswers] = useState<number[]>(loadCorrectAnswers);
+  const [savedIncorrectAnswers, setSavedIncorrectAnswers] =
+    useState<IncorrectAnswerType[]>(loadIncorrectAnswers);
+  const correctAnswers = savedCorrectAnswers.filter(isInQuiz);
+  const incorrectAnswers = savedIncorrectAnswers.filter((item) => isInQuiz(item.id));
   const [showStatus, setShowStatus] = useState(true);
   const [showReport, setShowReport] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -40,6 +54,7 @@ const App: React.FC = () => {
   const correctLetters = formatAnswers(
     Array.isArray(question?.correct) ? question.correct : [question?.correct || '']
   );
+  const isCorrect = question ? isAnswerCorrect(selectedAnswer, question.correct) : false;
   const completedPercentage = Math.round(
     (1 - remainingIndices.length / totalQuestions) * 100
   );
@@ -57,17 +72,17 @@ const App: React.FC = () => {
       return;
     }
 
-    if (answeredLetters === correctLetters) {
-      setCorrectAnswers((prev) => {
+    if (isCorrect) {
+      setSavedCorrectAnswers((prev) => {
         const updatedCorrectAnswers = [...prev, question.id];
-        saveToStorage("correctAnswers", updatedCorrectAnswers);
+        saveCorrectAnswers(updatedCorrectAnswers);
         return updatedCorrectAnswers;
       });
     } else {
       const newIncorrectAnswer = { id: question.id, given: selectedAnswer };
-      setIncorrectAnswers((prev) => {
+      setSavedIncorrectAnswers((prev) => {
         const updatedIncorrectAnswers = [...prev, newIncorrectAnswer];
-        saveToStorage("incorrectAnswers", updatedIncorrectAnswers);
+        saveIncorrectAnswers(updatedIncorrectAnswers);
         return updatedIncorrectAnswers;
       });
     }
@@ -90,11 +105,17 @@ const App: React.FC = () => {
   const handleConfirmReset = () => {
     setIsModalOpen(false);
     setShowStatus(true);
-    setCorrectAnswers([]);
-    setIncorrectAnswers([]);
-
-    removeFromStorage("correctAnswers");
-    removeFromStorage("incorrectAnswers");
+    // Clears this quiz's answers only; other question sets keep their progress.
+    setSavedCorrectAnswers((prev) => {
+      const otherSetsAnswers = prev.filter((id) => !isInQuiz(id));
+      saveCorrectAnswers(otherSetsAnswers);
+      return otherSetsAnswers;
+    });
+    setSavedIncorrectAnswers((prev) => {
+      const otherSetsAnswers = prev.filter((item) => !isInQuiz(item.id));
+      saveIncorrectAnswers(otherSetsAnswers);
+      return otherSetsAnswers;
+    });
 
     const newRemainingIndices = combinedQuestions.map((_, index) => index);
     nextQuestion(newRemainingIndices);
@@ -113,6 +134,7 @@ const App: React.FC = () => {
       <div className="app-wrapper">
         <AnswerStatus
           hasAnswered={false}
+          isCorrect={false}
           correctLetters=""
           answeredLetters=""
           correctAnswersCount={correctAnswers.length}
@@ -189,6 +211,7 @@ const App: React.FC = () => {
       <div className={hasAnswered ? "next" : ""}>
         <AnswerStatus
           hasAnswered={hasAnswered}
+          isCorrect={isCorrect}
           correctLetters={correctLetters}
           answeredLetters={answeredLetters}
           correctAnswersCount={correctAnswers.length}
@@ -206,7 +229,10 @@ const App: React.FC = () => {
       </div>
       <button
         className="action-button"
-        disabled={!selectedAnswer.length || (Array.isArray(question.correct) && selectedAnswer.length !== 2)}
+        disabled={
+          selectedAnswer.length !==
+          (Array.isArray(question.correct) ? question.correct.length : 1)
+        }
         onClick={handleSubmit}
       >
         {hasAnswered ? "Next" : "Submit"}

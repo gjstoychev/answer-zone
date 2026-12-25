@@ -3,6 +3,7 @@ import LetterCircles from "./LetterCircles";
 
 interface AnswerStatusProps {
   hasAnswered: boolean;
+  isCorrect: boolean;
   correctLetters: string;
   answeredLetters: string;
   correctAnswersCount: number;
@@ -13,6 +14,7 @@ interface AnswerStatusProps {
 
 const AnswerStatus: React.FC<AnswerStatusProps> = ({
   hasAnswered,
+  isCorrect,
   correctLetters,
   answeredLetters,
   correctAnswersCount,
@@ -22,7 +24,6 @@ const AnswerStatus: React.FC<AnswerStatusProps> = ({
 }) => {
   const totalAnswersGiven = correctAnswersCount + incorrectAnswersCount;
   const successRate = Math.round((correctAnswersCount / totalAnswersGiven) * 100) || 0;
-  const isCorrect = answeredLetters === correctLetters;
   const answerStatus = isCorrect ? "Correct" : "Incorrect";
   const answerStatusColor = hasAnswered
     ? isCorrect ? "answer-correct" : "answer-incorrect"
