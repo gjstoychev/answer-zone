@@ -8,7 +8,7 @@ const escapeHtml = (text: string): string =>
     .replace(/"/g, "&quot;");
 
 export const quizDescription = (quizInfo: QuizInfo, questionCount: number): string =>
-  `${quizInfo.title}: ${questionCount} ${quizInfo.subtitle}. ` +
+  `${questionCount} ${quizInfo.subtitle}. ` +
   "Multiple-choice, with an explanation for every answer.";
 
 // Puts the loaded quiz into index.html at build time (vite.config.ts), so

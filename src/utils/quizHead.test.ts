@@ -13,9 +13,9 @@ const info = { title: "LLM Concepts Quiz", subtitle: "Practice Questions" };
 const siteUrl = "https://quiz.gshell.dev/";
 
 describe("quizDescription", () => {
-  it("names the quiz and counts its questions", () => {
+  it("counts the questions, without repeating the title", () => {
     expect(quizDescription(info, 61)).toBe(
-      "LLM Concepts Quiz: 61 Practice Questions. Multiple-choice, with an explanation for every answer."
+      "61 Practice Questions. Multiple-choice, with an explanation for every answer."
     );
   });
 });
