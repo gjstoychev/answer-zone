@@ -19,6 +19,15 @@ export default {
       },
     ],
   },
+  // Report every app source file, also those no test loads; question data and
+  // the entry point are not unit tested.
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/**/*.test.{ts,tsx}',
+    '!src/data/**',
+    '!src/main.tsx',
+    '!src/vite-env.d.ts',
+  ],
   // Jest cannot load CSS: stub out the components' style imports.
   moduleNameMapper: {
     '\\.css$': '<rootDir>/test/styleStub.cjs',
