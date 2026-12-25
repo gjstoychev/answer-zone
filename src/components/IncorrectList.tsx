@@ -24,7 +24,7 @@ const IncorrectList: React.FC<Props> = ({ incorrectQuestions, incorrectAnswers }
             <QuestionCard
               question={question}
               hasAnswered={true}
-              selectedAnswer={givenAnswers || []}
+              selectedAnswer={givenAnswers}
             />
             <div className="general-answers-status">
               <LetterCircles title="Answered:" letters={answeredHistoryLetters} />
