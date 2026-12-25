@@ -25,3 +25,6 @@ dist-ssr
 
 # Private content
 src/data/questionsSetPrivate.ts
+
+# Test coverage reports
+coverage
