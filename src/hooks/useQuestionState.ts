@@ -1,9 +1,18 @@
 import { useState, useCallback } from "react";
 import { QuestionType } from "../types";
 
-export const useQuestionState = (questions: QuestionType[]) => {
+// A random index from the remaining ones, or null when no questions are left.
+const pickRandomIndex = (remainingIndices: number[]): number | null =>
+  remainingIndices.length === 0
+    ? null
+    : remainingIndices[Math.floor(Math.random() * remainingIndices.length)];
+
+export const useQuestionState = (
+  questions: QuestionType[],
+  initialRemainingIndices: number[]
+) => {
   const [questionIndex, setQuestionIndex] = useState<number | null>(() =>
-    Math.floor(Math.random() * questions.length)
+    pickRandomIndex(initialRemainingIndices)
   );
   const [selectedAnswer, setSelectedAnswer] = useState<string[]>([]);
   const [hasAnswered, setHasAnswered] = useState(false);
@@ -12,13 +21,9 @@ export const useQuestionState = (questions: QuestionType[]) => {
 
   const nextQuestion = useCallback(
     (remainingIndices: number[]) => {
-      if (remainingIndices.length === 0) {
-        // No questions left
-        setQuestionIndex(null);
-        return;
-      }
-      const newIndex = remainingIndices[Math.floor(Math.random() * remainingIndices.length)];
+      const newIndex = pickRandomIndex(remainingIndices);
       setQuestionIndex(newIndex);
+      if (newIndex === null) return;
       setSelectedAnswer([]);
       setHasAnswered(false);
     },

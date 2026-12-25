@@ -8,8 +8,8 @@ interface LetterCirclesProps {
 const LetterCircles: React.FC<LetterCirclesProps> = ({ title, letters }) => (
   <span className="status-circle">
     <p>{title}</p>
-    {letters.split(",").map((letter, index) => (
-      <span key={index} className="circle">
+    {letters.split(",").map((letter) => (
+      <span key={letter} className="circle">
         {letter}
       </span>
     ))}

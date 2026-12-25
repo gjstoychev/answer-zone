@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { combinedQuestions } from "./data/combinedQuestions";
 import AnswerStatus from "./components/AnswerStatus";
 import QuestionCard from "./components/QuestionCard";
@@ -12,8 +12,12 @@ import { IncorrectAnswerType } from "./types";
 import "./App.css";
 
 const App: React.FC = () => {
-  const [correctAnswers, setCorrectAnswers] = useState<number[]>([]);
-  const [incorrectAnswers, setIncorrectAnswers] = useState<IncorrectAnswerType[]>([]);
+  const [correctAnswers, setCorrectAnswers] = useState<number[]>(
+    () => getFromStorage<number[]>("correctAnswers") ?? []
+  );
+  const [incorrectAnswers, setIncorrectAnswers] = useState<IncorrectAnswerType[]>(
+    () => getFromStorage<IncorrectAnswerType[]>("incorrectAnswers") ?? []
+  );
   const [showStatus, setShowStatus] = useState(true);
   const [showReport, setShowReport] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -29,7 +33,7 @@ const App: React.FC = () => {
     setSelectedAnswer,
     setHasAnswered,
     nextQuestion,
-  } = useQuestionState(combinedQuestions);
+  } = useQuestionState(combinedQuestions, remainingIndices);
 
   const totalQuestions = combinedQuestions.length;
   const answeredLetters = formatAnswers(selectedAnswer);
@@ -44,21 +48,6 @@ const App: React.FC = () => {
       (correctAnswers.length + incorrectAnswers.length)) *
       100
   ) || 0;
-
-  useEffect(() => {
-    const storedIncorrectAnswers = getFromStorage<IncorrectAnswerType[]>("incorrectAnswers") || [];
-    const storedCorrectAnswers = getFromStorage<number[]>("correctAnswers") || [];
-  
-    setIncorrectAnswers(storedIncorrectAnswers);
-    setCorrectAnswers(storedCorrectAnswers);
-  
-    const newRemainingIndices = getRemainingIndices(combinedQuestions, [
-      ...storedCorrectAnswers,
-      ...storedIncorrectAnswers.map((item) => item.id),
-    ]);
-  
-    nextQuestion(newRemainingIndices);
-  }, [nextQuestion]);
 
   const handleSubmit = () => {
     if (!question) return;
