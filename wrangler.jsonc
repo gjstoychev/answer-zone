@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers config: serves the static Vite build from ./dist at
+  // quiz.gshell.dev (custom domain set in the Cloudflare dashboard). Cloudflare
+  // builds and deploys on every push to main.
+  "name": "answer-zone",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // The quiz is a single page: any other path serves it too.
+    "not_found_handling": "single-page-application"
+  }
+}

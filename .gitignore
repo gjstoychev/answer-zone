@@ -28,3 +28,6 @@ src/data/questionsSetPrivate.ts
 
 # Test coverage reports
 coverage
+
+# Wrangler local cache
+.wrangler
