@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { combinedQuestions } from "./data/combinedQuestions";
+import React, { useEffect, useState } from "react";
+import { combinedQuestions, quizInfo } from "./data/combinedQuestions";
 import AnswerStatus from "./components/AnswerStatus";
 import QuestionCard from "./components/QuestionCard";
 import IncorrectList from "./components/IncorrectList";
@@ -48,6 +48,11 @@ const App: React.FC = () => {
     setHasAnswered,
     nextQuestion,
   } = useQuestionState(combinedQuestions, remainingIndices);
+
+  // The browser tab shows the loaded quiz's title; index.html keeps a fallback.
+  useEffect(() => {
+    document.title = quizInfo.title;
+  }, []);
 
   const totalQuestions = combinedQuestions.length;
   const answeredLetters = formatAnswers(selectedAnswer);
@@ -156,9 +161,9 @@ const App: React.FC = () => {
             </>
           ) : (
             <>
-              <h1>AWS Cloud Practitioner Quiz</h1>
+              <h1>{quizInfo.title}</h1>
               <h2 className="new-quiz-subheader">
-                CLF-C02 Practice Questions ({totalQuestions} available)
+                {totalQuestions} {quizInfo.subtitle}
               </h2>
             </>
           )}

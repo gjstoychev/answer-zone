@@ -1,3 +1,8 @@
+export const quizInfo = {
+  title: "AWS Cloud Practitioner Quiz",
+  subtitle: "CLF-C02 Practice Questions",
+};
+
 export const questionsSetOne = [
   {
     id: 101,

@@ -6,6 +6,7 @@ import App from "./App";
 // third answer of question 1 has no letter label, so it shares "A" with the
 // correct answer.
 jest.mock("./data/combinedQuestions", () => ({
+  quizInfo: { title: "Test Quiz", subtitle: "Test Questions" },
   combinedQuestions: [
     {
       id: 1,
@@ -40,6 +41,7 @@ const submitButton = () => screen.getByRole("button", { name: "Submit" });
 
 beforeEach(() => {
   localStorage.clear();
+  document.title = "";
   // Always ask the first remaining question: question 1, then question 2.
   jest.spyOn(Math, "random").mockReturnValue(0);
 });
@@ -51,8 +53,9 @@ afterEach(() => {
 describe("App", () => {
   it("opens on the start screen of a new quiz", () => {
     render(<App />);
-    expect(screen.getByText("AWS Cloud Practitioner Quiz")).toBeTruthy();
-    expect(screen.getByText("CLF-C02 Practice Questions (2 available)")).toBeTruthy();
+    expect(screen.getByText("Test Quiz")).toBeTruthy();
+    expect(screen.getByText("2 Test Questions")).toBeTruthy();
+    expect(document.title).toBe("Test Quiz");
     expect(screen.queryByRole("button", { name: "Reset Quiz" })).toBeNull();
   });
 
